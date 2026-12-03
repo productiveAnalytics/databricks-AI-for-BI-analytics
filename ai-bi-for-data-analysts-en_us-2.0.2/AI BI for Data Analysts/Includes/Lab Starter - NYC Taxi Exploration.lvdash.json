@@ -1,0 +1,670 @@
+{
+  "datasets": [
+    {
+      "name": "94502069",
+      "displayName": "nyctaxi_gold",
+      "queryLines": [
+        "SELECT *\n",
+        "FROM nyctaxi_gold"
+      ],
+      "catalog": "labuser_peter_styliadis",
+      "schema": "aibi_dashboards_taxi"
+    }
+  ],
+  "pages": [
+    {
+      "name": "2116d667",
+      "displayName": "NYC Taxi Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "aff29024",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# NYC Taxi Operations Overview (Sample)\n",
+                "\n",
+                "Quick overview on trip volume, fare revenue, and pickup hotspots across NYC yellow taxi activity. Built to give operations leadership a fast picture of where and when activity is concentrated, and to flag trends worth digging into."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "4254616e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94502069",
+                  "fields": [
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Total Trips"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(*)",
+                  "displayName": "Total Trips"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "d190e894",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94502069",
+                  "fields": [
+                    {
+                      "name": "avg(fare_amount)",
+                      "expression": "AVG(`fare_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Average Fare Cost",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(fare_amount)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "average-customers-per-month",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94502069",
+                  "fields": [
+                    {
+                      "name": "sum(trip_distance)",
+                      "expression": "SUM(`trip_distance`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Total Trip Distance (Miles)"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(trip_distance)"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "efc67fae",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94502069",
+                  "fields": [
+                    {
+                      "name": "sum(fare_amount)",
+                      "expression": "SUM(`fare_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Total Fare Revenue",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(fare_amount)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "pickup-hotspots",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94502069",
+                  "fields": [
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    },
+                    {
+                      "name": "pickup_lat",
+                      "expression": "`pickup_lat`"
+                    },
+                    {
+                      "name": "pickup_long",
+                      "expression": "`pickup_long`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "showDescription": true,
+                "title": "Pickup Hotspots",
+                "description": "Each point is a pickup zip code location. \nColor intensity reflects trip volume, so brighter spots are where pickups concentrate."
+              },
+              "widgetType": "symbol-map",
+              "encodings": {
+                "coordinates": {
+                  "latitude": {
+                    "fieldName": "pickup_lat"
+                  },
+                  "longitude": {
+                    "fieldName": "pickup_long"
+                  }
+                },
+                "color": {
+                  "fieldName": "count(*)",
+                  "legend": {
+                    "position": "top"
+                  },
+                  "displayName": "Total Pickups",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "viridis"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "pickup-demand",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94502069",
+                  "fields": [
+                    {
+                      "name": "pickup_hour",
+                      "expression": "`pickup_hour`"
+                    },
+                    {
+                      "name": "pickup_day_name",
+                      "expression": "`pickup_day_name`"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "pickup_hour"
+                        ]
+                      },
+                      {
+                        "fieldNames": [
+                          "pickup_day_name"
+                        ]
+                      }
+                    ]
+                  },
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`pickup_hour`"
+                    },
+                    {
+                      "direction": "ASC",
+                      "expression": "`pickup_day_name`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Pickup Demand by Hour and Day",
+                "showDescription": true,
+                "description": "Total pickups by hour and day of the week. Darker cells mark peak demand windows.\nUse this to identify rush hours, weekend patterns, and quiet periods."
+              },
+              "widgetType": "pivot",
+              "encodings": {
+                "rows": [
+                  {
+                    "fieldName": "pickup_hour",
+                    "displayName": "Hour"
+                  }
+                ],
+                "columns": [
+                  {
+                    "fieldName": "pickup_day_name",
+                    "scale": {
+                      "type": "categorical",
+                      "sort": {
+                        "by": "custom-order",
+                        "orderedValues": [
+                          "Monday",
+                          "Tuesday",
+                          "Wednesday",
+                          "Thursday",
+                          "Friday",
+                          "Saturday",
+                          "Sunday"
+                        ]
+                      }
+                    },
+                    "displayName": "Day of the Week"
+                  }
+                ],
+                "cell": {
+                  "type": "multi-cell",
+                  "fields": [
+                    {
+                      "fieldName": "count(*)",
+                      "cellType": "text",
+                      "format": {
+                        "type": "number-plain",
+                        "abbreviation": "none",
+                        "decimalPlaces": {
+                          "type": "exact",
+                          "places": 0
+                        },
+                        "hideGroupSeparator": true
+                      },
+                      "contentAlignment": "left",
+                      "displayName": "Total Pickups",
+                      "style": {
+                        "type": "color-scale",
+                        "backgroundColor": {
+                          "scale": {
+                            "type": "quantitative",
+                            "colorRamp": {
+                              "mode": "scheme",
+                              "scheme": "greenblue"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "width": 75
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "6061132f",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94502069",
+                  "fields": [
+                    {
+                      "name": "pickup_day_name",
+                      "expression": "`pickup_day_name`"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Pickups by Day of Week"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "pickup_day_name",
+                  "axis": {
+                    "title": "Day of Week"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday",
+                        "Sunday"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "count(*)",
+                  "axis": {
+                    "title": "Number of Pickups",
+                    "hideLabels": true,
+                    "hideGrid": true
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "pickup-demand-by-hour-day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94502069",
+                  "fields": [
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    },
+                    {
+                      "name": "pickup_hour",
+                      "expression": "`pickup_hour`"
+                    },
+                    {
+                      "name": "pickup_day_name",
+                      "expression": "`pickup_day_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "showDescription": true,
+                "description": "Total pickups by hour and day of the week. Darker cells mark peak demand windows.\nUse this to identify rush hours, weekend patterns, and quiet periods.",
+                "title": "Pickup Demand by Hour and Day"
+              },
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "pickup_hour",
+                  "displayName": "Hour",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "00:00",
+                        "01:00",
+                        "02:00",
+                        "03:00",
+                        "04:00",
+                        "05:00",
+                        "06:00",
+                        "07:00",
+                        "08:00",
+                        "09:00",
+                        "10:00",
+                        "11:00",
+                        "12:00",
+                        "13:00",
+                        "14:00",
+                        "15:00",
+                        "16:00",
+                        "17:00",
+                        "18:00",
+                        "19:00",
+                        "20:00",
+                        "21:00",
+                        "22:00",
+                        "23:00"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "pickup_day_name",
+                  "displayName": "Day of the Week",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday",
+                        "Sunday"
+                      ]
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "count(*)",
+                  "legend": {
+                    "position": "top"
+                  },
+                  "displayName": "Total Pickups",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 16,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "daily-pickup-volume",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "94502069",
+                  "fields": [
+                    {
+                      "name": "daily(pickup_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `pickup_date`)"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "showDescription": true,
+                "title": "Daily Pickup Volume",
+                "description": "Total trip pickups per day. Use it to spot trends, weekly cycles, and any unusual spikes or drops in activity."
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(pickup_date)",
+                  "axis": {
+                    "hideLabels": false,
+                    "hideGrid": true
+                  },
+                  "displayName": "Pickup Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "count(*)",
+                  "axis": {
+                    "hideGrid": true
+                  },
+                  "displayName": "Number of Trips",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

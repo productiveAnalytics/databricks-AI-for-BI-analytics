@@ -1,0 +1,1832 @@
+{
+  "datasets": [
+    {
+      "name": "298e2ca1",
+      "displayName": "FullOrdersData",
+      "queryLines": [
+        "SELECT\n",
+        "  c.customername,\n",
+        "  c.province,\n",
+        "  o.orderdate,\n",
+        "  YEAR(o.orderdate) AS year,\n",
+        "  p.productname,\n",
+        "  o.orderamt,\n",
+        "  o.quantity,\n",
+        "  o.salesrep\n",
+        "FROM ca_orders AS o\n",
+        "  INNER JOIN ca_customers AS c\n",
+        "  ON o.customerid = c.customerid\n",
+        "  INNER JOIN ca_products AS p\n",
+        "  ON o.productid = p.productid;"
+      ],
+      "catalog": "labuser_peter_styliadis",
+      "schema": "aibi_dashboards"
+    },
+    {
+      "name": "2e8fd4ec",
+      "displayName": "SalesTargets",
+      "queryLines": [
+        "SELECT\n",
+        "  t.target_set_date,\n",
+        "  t.target_year,\n",
+        "  t.sales_target,\n",
+        "  ROUND(SUM(o.orderamt), 2)                                       AS actual_sales,\n",
+        "  ROUND(SUM(o.orderamt) - t.sales_target, 2)                      AS variance,\n",
+        "  ROUND((SUM(o.orderamt) - t.sales_target) / t.sales_target * 100, 2) AS variance_pct,\n",
+        "  CASE\n",
+        " WHEN SUM(o.orderamt) >= t.sales_target THEN 'HIT'\n",
+        " ELSE 'MISS'\n",
+        "  END                                                             AS status,\n",
+        "  t.notes\n",
+        "FROM ca_sales_targets AS t\n",
+        "  INNER JOIN ca_orders AS o\n",
+        "  ON YEAR(o.orderdate) = t.target_year\n",
+        "GROUP BY t.target_set_date, t.target_year, t.sales_target, t.notes\n",
+        "ORDER BY t.target_year DESC;"
+      ],
+      "catalog": "labuser_peter_styliadis",
+      "schema": "aibi_dashboards"
+    },
+    {
+      "name": "a5a4c075",
+      "displayName": "Opportunities",
+      "queryLines": [
+        "SELECT *\n",
+        "FROM ca_opportunities"
+      ],
+      "columns": [
+        {
+          "displayName": "deal_size",
+          "description": "Buckets the deal opportunity into Small, Medium and Large",
+          "expression": "  CASE\n    WHEN amount < 500  THEN 'Small'\n    WHEN amount < 5000 THEN 'Medium'\n    ELSE 'Large'\n  END "
+        }
+      ],
+      "catalog": "labuser_peter_styliadis",
+      "schema": "aibi_dashboards"
+    }
+  ],
+  "pages": [
+    {
+      "name": "4871e219",
+      "displayName": "Canadian Sales Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "47085aef",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Canada Sales\n",
+                "\n",
+                "This dashboard helps you support and evaluate our Canada sales operation."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 10,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "current-total-sales-by-sales-target",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2e8fd4ec",
+                  "fields": [
+                    {
+                      "name": "sales_target",
+                      "expression": "`sales_target`"
+                    },
+                    {
+                      "name": "actual_sales",
+                      "expression": "`actual_sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "showDescription": true,
+                "title": "Current Total Sales by Sales Target",
+                "description": "Defaults to the latest year. Updates when a year filter is applied."
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "actual_sales",
+                  "rowNumber": 1,
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "rules": [
+                      {
+                        "condition": {
+                          "operator": ">="
+                        },
+                        "color": "#00A972"
+                      },
+                      {
+                        "condition": {
+                          "operator": "<"
+                        },
+                        "color": {
+                          "themeColorType": "visualizationColors",
+                          "position": 4
+                        }
+                      }
+                    ]
+                  }
+                },
+                "target": {
+                  "fieldName": "sales_target",
+                  "rowNumber": 1,
+                  "change": {
+                    "type": "numeric"
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "total-orders",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "298e2ca1",
+                  "fields": [
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Total Orders"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(*)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "total-units-sold",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "298e2ca1",
+                  "fields": [
+                    {
+                      "name": "sum(quantity)",
+                      "expression": "SUM(`quantity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Total Units Sold"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(quantity)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 3,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "orders-sales-year-sales-target",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2e8fd4ec",
+                  "fields": [
+                    {
+                      "name": "yearly(target_set_date)",
+                      "expression": "DATE_TRUNC(\"YEAR\", `target_set_date`)"
+                    },
+                    {
+                      "name": "actual_sales",
+                      "expression": "`actual_sales`"
+                    },
+                    {
+                      "name": "sales_target",
+                      "expression": "`sales_target`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "frame": {
+                "showTitle": true,
+                "title": "Orders Sales by Year and Sales Target"
+              },
+              "widgetType": "combo",
+              "encodings": {
+                "x": {
+                  "fieldName": "yearly(target_set_date)",
+                  "axis": {
+                    "hideGrid": true
+                  },
+                  "displayName": "Year",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "primary": {
+                    "fields": [
+                      {
+                        "fieldName": "actual_sales",
+                        "displayName": "Actual Sales"
+                      }
+                    ]
+                  },
+                  "secondary": {
+                    "fields": [
+                      {
+                        "fieldName": "sales_target",
+                        "displayName": "Sales Target"
+                      }
+                    ]
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "axis": {
+                    "hideTitle": true,
+                    "hideGrid": true
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "0bc446a6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "298e2ca1",
+                  "fields": [
+                    {
+                      "name": "productname",
+                      "expression": "`productname`"
+                    },
+                    {
+                      "name": "monthly(orderdate)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `orderdate`)"
+                    },
+                    {
+                      "name": "sum(orderamt)",
+                      "expression": "SUM(`orderamt`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Total Sales by Month and Product Name",
+                "showTitle": true
+              },
+              "widgetType": "area",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(orderdate)",
+                  "axis": {
+                    "title": "Order Month"
+                  },
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(orderamt)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "displayName": "Total Sales (CAD)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "productname",
+                  "legend": {
+                    "position": "right"
+                  },
+                  "displayName": "Product Name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "47a5342a",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## <span style=\"text-align:center;display:block;\">Breakdown by Province</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "0d049a02",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "298e2ca1",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "productname",
+                      "expression": "`productname`"
+                    },
+                    {
+                      "name": "sum(orderamt)",
+                      "expression": "SUM(`orderamt`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "frame": {
+                "title": "Sales Flow: Province to Product",
+                "showTitle": true
+              },
+              "widgetType": "sankey",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(orderamt)",
+                  "displayName": "Total Sales"
+                },
+                "stages": [
+                  {
+                    "fieldName": "province",
+                    "displayName": "Province"
+                  },
+                  {
+                    "fieldName": "productname",
+                    "displayName": "Product Name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 5,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "92e7231d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "298e2ca1",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "sum(orderamt)",
+                      "expression": "SUM(`orderamt`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Province Contribution to Total Revenue",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(orderamt)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "axis": {
+                    "title": "Total Sales"
+                  },
+                  "displayName": "Total Sales",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "province",
+                  "legend": {
+                    "position": "top",
+                    "title": "Province"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 13,
+            "width": 7,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "fe1de127",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "298e2ca1",
+                  "fields": [
+                    {
+                      "name": "productname",
+                      "expression": "`productname`"
+                    },
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "sum(orderamt)",
+                      "expression": "SUM(`orderamt`)"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "productname"
+                        ]
+                      },
+                      {
+                        "fieldNames": [
+                          "province"
+                        ]
+                      }
+                    ]
+                  },
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`productname`"
+                    },
+                    {
+                      "direction": "ASC",
+                      "expression": "`province`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Sales by Product and Province",
+                "showTitle": true
+              },
+              "widgetType": "pivot",
+              "encodings": {
+                "rows": [
+                  {
+                    "fieldName": "productname",
+                    "displayTotal": true,
+                    "displayName": "Product Name"
+                  }
+                ],
+                "columns": [
+                  {
+                    "fieldName": "province",
+                    "displayTotal": true,
+                    "displayName": "Province"
+                  }
+                ],
+                "cell": {
+                  "type": "multi-cell",
+                  "fields": [
+                    {
+                      "fieldName": "sum(orderamt)",
+                      "cellType": "text",
+                      "format": {
+                        "type": "number-currency",
+                        "currencyCode": "CAD",
+                        "abbreviation": "compact",
+                        "decimalPlaces": {
+                          "type": "exact",
+                          "places": 2
+                        },
+                        "hideGroupSeparator": true
+                      },
+                      "displayName": "Total Sales",
+                      "style": {
+                        "type": "color-scale",
+                        "backgroundColor": {
+                          "scale": {
+                            "type": "quantitative"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 16,
+            "width": 7,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "d8bca875",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<span style=\"text-align:center;display:block;\">![](https://curriculum-minerva.cloud.databricks.com//ajax-api/2.0/fs/files/Volumes/labuser_peter_styliadis/aibi_dashboards/business_icon/canadan_company_icon.png)</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "province",
+            "queries": [
+              {
+                "name": "dashboards/01f13e4f363c120c8e67f5e7dbdc2d73/datasets/01f13e6dee5712378eb10c1e4b97c320_province",
+                "query": {
+                  "datasetName": "298e2ca1",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "province_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Province"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "province",
+                    "queryName": "dashboards/01f13e4f363c120c8e67f5e7dbdc2d73/datasets/01f13e6dee5712378eb10c1e4b97c320_province"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "1e427af5",
+            "multilineTextboxSpec": {
+              "lines": [
+                " "
+              ]
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 8,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "c05bba8f",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Sample footer · Maintained by the Databricks Academy team · Contact Peter S with questions · Synthetic training data only"
+              ],
+              "verticalAlign": "VERTICAL_ALIGN_TOP"
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 12,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "06547737",
+      "displayName": "Opportunities Pipeline",
+      "layout": [
+        {
+          "widget": {
+            "name": "pip_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Opportunities Pipeline\n",
+                "\n",
+                "A snapshot of pipeline health — tracking open, won, and lost deals across Canada."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_value",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Total Pipeline Value",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(amount)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "displayName": "Total Pipeline Value"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_opps",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "count(opportunityid)",
+                      "expression": "COUNT(`opportunityid`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Total Opportunities",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(opportunityid)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    },
+                    "abbreviation": "none"
+                  },
+                  "displayName": "Total Opportunities"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_won",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`phase` IN ('2-Closed Won')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Closed Won Value",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(amount)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "style": {
+                    "rules": [
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "0"
+                          },
+                          "operator": ">="
+                        },
+                        "color": "#137333"
+                      }
+                    ]
+                  },
+                  "displayName": "Closed Won Value"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_active",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`phase` IN ('1-Active')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Active Value",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(amount)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "style": {
+                    "rules": [
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "0"
+                          },
+                          "operator": ">="
+                        },
+                        "color": "#E37400"
+                      }
+                    ]
+                  },
+                  "displayName": "Active Value"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 5,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_lost",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`phase` IN ('3-Closed Lost')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Closed Lost Value",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(amount)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "style": {
+                    "rules": [
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "0"
+                          },
+                          "operator": ">="
+                        },
+                        "color": "#C5221F"
+                      }
+                    ]
+                  },
+                  "displayName": "Closed Lost Value"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 7,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "funnel_phase",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "phase",
+                      "expression": "`phase`"
+                    },
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Pipeline Value by Phase",
+                "showTitle": true
+              },
+              "widgetType": "funnel",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(amount)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "displayName": "Pipeline Value"
+                },
+                "y": {
+                  "fieldName": "phase",
+                  "displayName": "Phase",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "phase",
+                  "legend": {
+                    "hide": true
+                  },
+                  "displayName": "Phase",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "pie_dealsize",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "count(opportunityid)",
+                      "expression": "COUNT(`opportunityid`)"
+                    },
+                    {
+                      "name": "deal_size",
+                      "expression": "`deal_size`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Opportunities by Deal Size",
+                "showTitle": true
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "count(opportunityid)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Count"
+                },
+                "color": {
+                  "fieldName": "deal_size",
+                  "legend": {
+                    "position": "bottom"
+                  },
+                  "displayName": "Deal Size",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 9,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "area_monthly",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "phase",
+                      "expression": "`phase`"
+                    },
+                    {
+                      "name": "monthly(date)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `date`)"
+                    },
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Monthly Pipeline by Phase",
+                "showTitle": true
+              },
+              "widgetType": "area",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(date)",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(amount)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "displayName": "Pipeline Value",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "phase",
+                  "legend": {
+                    "position": "bottom"
+                  },
+                  "displayName": "Phase",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 3,
+            "width": 7,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_rep_phase",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "phase",
+                      "expression": "`phase`"
+                    },
+                    {
+                      "name": "salesrep",
+                      "expression": "`salesrep`"
+                    },
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Pipeline by Rep (Phase)",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "salesrep",
+                  "displayName": "Sales Rep",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(amount)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "displayName": "Pipeline Value",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "phase",
+                  "displayName": "Phase",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_rep_dealsize",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "deal_size",
+                      "expression": "`deal_size`"
+                    },
+                    {
+                      "name": "salesrep",
+                      "expression": "`salesrep`"
+                    },
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Pipeline by Rep (Deal Size)",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "salesrep",
+                  "displayName": "Sales Rep",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(amount)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "CAD",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "abbreviation": "compact"
+                  },
+                  "displayName": "Pipeline Value",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "deal_size",
+                  "displayName": "Deal Size",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 16,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "opp_detail",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "opportunityid",
+                      "expression": "`opportunityid`"
+                    },
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "salesrep",
+                      "expression": "`salesrep`"
+                    },
+                    {
+                      "name": "phase",
+                      "expression": "`phase`"
+                    },
+                    {
+                      "name": "deal_size",
+                      "expression": "`deal_size`"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "`amount`"
+                    },
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Opportunities Detail",
+                "showTitle": true
+              },
+              "rowsPerPage": 25,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "opportunityid",
+                    "displayName": "Opportunity ID"
+                  },
+                  {
+                    "fieldName": "province",
+                    "displayName": "Province"
+                  },
+                  {
+                    "fieldName": "salesrep",
+                    "displayName": "Sales Rep"
+                  },
+                  {
+                    "fieldName": "phase",
+                    "displayName": "Phase",
+                    "style": {
+                      "type": "basic",
+                      "rules": [
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "2-Closed Won"
+                            },
+                            "operator": "="
+                          },
+                          "backgroundColor": "#E6F4EA",
+                          "foregroundColor": "#137333"
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "3-Closed Lost"
+                            },
+                            "operator": "="
+                          },
+                          "backgroundColor": "#FCE8E6",
+                          "foregroundColor": "#C5221F"
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "1-Active"
+                            },
+                            "operator": "="
+                          },
+                          "backgroundColor": "#FEF7E0",
+                          "foregroundColor": "#E37400"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "fieldName": "deal_size",
+                    "displayName": "Deal Size"
+                  },
+                  {
+                    "fieldName": "amount",
+                    "displayName": "Amount"
+                  },
+                  {
+                    "fieldName": "date",
+                    "displayName": "Date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 12,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "heatmap_final",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "sum(amount)",
+                      "expression": "SUM(`amount`)"
+                    },
+                    {
+                      "name": "phase",
+                      "expression": "`phase`"
+                    },
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Total Sales Heatmap by Province and Deal Phase",
+                "showTitle": true
+              },
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "phase",
+                  "displayName": "Phase",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "province",
+                  "displayName": "Province",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "sum(amount)",
+                  "displayName": "Total Amount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 9,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "phase-1",
+            "queries": [
+              {
+                "name": "dashboards/01f13e4f363c120c8e67f5e7dbdc2d73/datasets/01f13f3015e8136eb4186fd19d4f2008_phase",
+                "query": {
+                  "datasetName": "a5a4c075",
+                  "fields": [
+                    {
+                      "name": "phase",
+                      "expression": "`phase`"
+                    },
+                    {
+                      "name": "phase_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Phase"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "phase",
+                    "queryName": "dashboards/01f13e4f363c120c8e67f5e7dbdc2d73/datasets/01f13f3015e8136eb4186fd19d4f2008_phase"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 5,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "a3543256",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "year",
+            "queries": [
+              {
+                "name": "dashboards/01f13e4f363c120c8e67f5e7dbdc2d73/datasets/01f13e6dee5712378eb10c1e4b97c320_year",
+                "query": {
+                  "datasetName": "298e2ca1",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f13e4f363c120c8e67f5e7dbdc2d73/datasets/01f13e6f8cab15cfb51b237a70f56cc1_target_year",
+                "query": {
+                  "datasetName": "2e8fd4ec",
+                  "fields": [
+                    {
+                      "name": "target_year",
+                      "expression": "`target_year`"
+                    },
+                    {
+                      "name": "target_year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Year"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "year",
+                    "queryName": "dashboards/01f13e4f363c120c8e67f5e7dbdc2d73/datasets/01f13e6dee5712378eb10c1e4b97c320_year"
+                  },
+                  {
+                    "fieldName": "target_year",
+                    "queryName": "dashboards/01f13e4f363c120c8e67f5e7dbdc2d73/datasets/01f13e6f8cab15cfb51b237a70f56cc1_target_year"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
